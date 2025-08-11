@@ -1,0 +1,757 @@
+# Estructura del proyecto
+
+```
+seguidores-dashboard/
+├─ .gitignore
+├─ package.json
+├─ next.config.js
+├─ tsconfig.json
+├─ postcss.config.js
+├─ tailwind.config.js
+├─ README.md
+├─ public/
+│  └─ favicon.ico
+├─ src/
+│  ├─ app/
+│  │  ├─ globals.css
+│  │  ├─ layout.tsx
+│  │  ├─ page.tsx
+│  │  └─ api/
+│  │     ├─ current/route.ts
+│  │     └─ ingest-monthly/route.ts
+│  └─ components/
+│     └─ ui/
+│        ├─ button.tsx
+│        ├─ card.tsx
+│        ├─ input.tsx
+│        ├─ label.tsx
+│        ├─ select.tsx
+│        └─ tabs.tsx
+└─ data/ (se crea en runtime)
+```
+
+---
+## package.json
+```json
+{
+  "name": "seguidores-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.4.20",
+    "framer-motion": "^11.0.0",
+    "lucide-react": "^0.453.0",
+    "next": "^14.2.5",
+    "postcss": "^8.4.41",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.9.0",
+    "tailwindcss": "^3.4.9",
+    "typescript": "^5.4.0"
+  }
+}
+```
+
+---
+## next.config.js
+```js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  experimental: { appDir: true }
+};
+module.exports = nextConfig;
+```
+
+---
+## tsconfig.json
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "baseUrl": "./",
+    "paths": { "@/*": ["src/*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}
+```
+
+---
+## postcss.config.js
+```js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+```
+
+---
+## tailwind.config.js
+```js
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx}",
+    "./src/components/**/*.{js,ts,jsx,tsx}",
+    "./src/app/**/*.{js,ts,jsx,tsx}"
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+```
+
+---
+## .gitignore
+```gitignore
+node_modules
+.next
+out
+.env
+.env.local
+.DS_Store
+```
+
+---
+## src/app/globals.css
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, :root { height: 100%; }
+```
+
+---
+## src/app/layout.tsx
+```tsx
+import "./globals.css";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Dashboard de Seguidores",
+  description: "Reportes y comparativas mes a mes",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es">
+      <body className="min-h-screen bg-slate-50">{children}</body>
+    </html>
+  );
+}
+```
+
+---
+## src/components/ui/button.tsx
+```tsx
+import * as React from "react";
+
+type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "default" | "outline" | "secondary" | "ghost";
+  size?: "default" | "icon";
+};
+
+export function Button({ className = "", variant = "default", size = "default", ...props }: Props) {
+  const base = "inline-flex items-center justify-center rounded-2xl px-3 py-2 text-sm font-medium shadow-sm transition";
+  const variants: Record<string, string> = {
+    default: "bg-slate-900 text-white hover:bg-slate-800",
+    outline: "border border-slate-300 bg-white hover:bg-slate-50",
+    secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200",
+    ghost: "hover:bg-slate-100",
+  };
+  const sizes: Record<string, string> = {
+    default: "h-9",
+    icon: "h-9 w-9 p-0",
+  };
+  return <button className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...props} />;
+}
+```
+
+---
+## src/components/ui/card.tsx
+```tsx
+import * as React from "react";
+
+export function Card({ className = "", children }: React.PropsWithChildren<{ className?: string }>) {
+  return <div className={`rounded-2xl border bg-white shadow-sm ${className}`}>{children}</div>;
+}
+export function CardHeader({ children }: React.PropsWithChildren) {
+  return <div className="border-b p-4">{children}</div>;
+}
+export function CardTitle({ children }: React.PropsWithChildren) {
+  return <h3 className="text-base font-semibold">{children}</h3>;
+}
+export function CardContent({ className = "", children }: React.PropsWithChildren<{ className?: string }>) {
+  return <div className={`p-4 ${className}`}>{children}</div>;
+}
+```
+
+---
+## src/components/ui/input.tsx
+```tsx
+import * as React from "react";
+
+export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      {...props}
+      className={`h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-slate-400 ${props.className || ""}`}
+    />
+  );
+}
+```
+
+---
+## src/components/ui/label.tsx
+```tsx
+import * as React from "react";
+
+export function Label({ className = "", children }: React.PropsWithChildren<{ className?: string }>) {
+  return <label className={`text-sm text-slate-600 ${className}`}>{children}</label>;
+}
+```
+
+---
+## src/components/ui/select.tsx
+```tsx
+import * as React from "react";
+
+type Option = { value: string; label: string };
+
+type Props = {
+  value?: string;
+  onValueChange?: (v: string) => void;
+  options?: Option[];
+  children?: React.ReactNode; // fallback para usar como en shadcn
+  className?: string;
+};
+
+export function Select({ value, onValueChange, options, className = "", children }: Props) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onValueChange && onValueChange(e.target.value)}
+      className={`h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-slate-400 ${className}`}
+    >
+      {options
+        ? options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))
+        : children}
+    </select>
+  );
+}
+
+export function SelectTrigger({ className = "", children }: React.PropsWithChildren<{ className?: string }>) {
+  return <div className={`w-full ${className}`}>{children}</div>;
+}
+export function SelectValue({ placeholder }: { placeholder?: string }) {
+  return <span className="text-slate-500">{placeholder}</span>;
+}
+export function SelectContent({ children }: React.PropsWithChildren) {
+  return <>{children}</>;
+}
+export function SelectItem({ value, children }: React.PropsWithChildren<{ value: string }>) {
+  return <option value={value}>{children}</option>;
+}
+```
+
+---
+## src/components/ui/tabs.tsx
+```tsx
+import * as React from "react";
+
+export function Tabs({ defaultValue, children, className = "" }: React.PropsWithChildren<{ defaultValue?: string; className?: string }>) {
+  const [v, setV] = React.useState(defaultValue);
+  return <div className={className}>{React.Children.map(children, (c: any) => React.cloneElement(c, { value: v, setValue: setV }))}</div>;
+}
+export function TabsList({ children, value, setValue }: any) {
+  return <div className="mb-2 inline-flex rounded-xl border bg-white p-1 text-sm">{React.Children.map(children, (c: any) => React.cloneElement(c, { value, setValue }))}</div>;
+}
+export function TabsTrigger({ children, value, setValue, "data-value": dv }: any) {
+  const active = value === dv;
+  return (
+    <button onClick={() => setValue(dv)} className={`rounded-lg px-3 py-1 ${active ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}>
+      {children}
+    </button>
+  );
+}
+export function TabsContent({ children, value, "data-value": dv }: any) {
+  if (value !== dv) return null;
+  return <div>{children}</div>;
+}
+```
+
+---
+## src/app/page.tsx
+```tsx
+"use client";
+import React, { useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Download, Plus, Trash2, Upload, BarChart3, LineChart } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LineChart as RLineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, BarChart, Bar } from "recharts";
+
+const PLATFORMS = ["Facebook", "LinkedIn", "TikTok", "YouTube"] as const;
+const monthToLabel = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1, 1);
+  return d.toLocaleDateString("es", { month: "short", year: "numeric" });
+};
+const emptyRow = (month = "2025-01") => ({ month, Facebook: 0, LinkedIn: 0, TikTok: 0, YouTube: 0 });
+function generateRecentMonths(n = 6) {
+  const arr: string[] = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    arr.push(ym);
+  }
+  return arr;
+}
+function sampleData() {
+  const months = generateRecentMonths(7);
+  const base = { Facebook: 1200, LinkedIn: 800, TikTok: 3000, YouTube: 1500 } as any;
+  return months.map((m, i) => ({
+    month: m,
+    Facebook: Math.round(base.Facebook * (1 + i * 0.06 + (i % 2 ? 0.02 : -0.01))),
+    LinkedIn: Math.round(base.LinkedIn * (1 + i * 0.05 + (i % 3 ? 0.01 : 0))),
+    TikTok: Math.round(base.TikTok * (1 + i * 0.08 + (i % 2 ? 0.03 : -0.02))),
+    YouTube: Math.round(base.YouTube * (1 + i * 0.04 + (i % 2 ? 0.015 : 0))),
+  }));
+}
+function parseCSV(text: string) {
+  const lines = text.trim().split(/\r?\n/);
+  const header = lines.shift()?.split(",").map((h) => h.trim());
+  if (!header || header[0] !== "month") throw new Error("CSV inválido: primera columna debe ser 'month'");
+  const cols = header.slice(1);
+  const unknown = cols.filter((c) => !PLATFORMS.includes(c as any));
+  if (unknown.length) throw new Error(`Plataformas desconocidas en CSV: ${unknown.join(", ")}`);
+  return lines.map((line) => {
+    const parts = line.split(",");
+    const row: any = { month: parts[0] };
+    PLATFORMS.forEach((p) => {
+      const colIndex = header.indexOf(p as any);
+      row[p] = Number(parts[colIndex] || 0);
+    });
+    return row;
+  });
+}
+function toCSV(rows: any[]) {
+  const header = ["month", ...PLATFORMS].join(",");
+  const body = rows.map((r) => [r.month, ...PLATFORMS.map((p) => r[p])].join(",")).join("\n");
+  return `${header}\n${body}`;
+}
+function calcMoM(rows: any[]) {
+  return rows.map((r, idx) => {
+    if (idx === 0) return { month: r.month } as any;
+    const prev = rows[idx - 1];
+    const entry: any = { month: r.month };
+    (PLATFORMS as any).forEach((p: any) => {
+      const diff = r[p] - prev[p];
+      const pct = prev[p] ? (diff / prev[p]) * 100 : 0;
+      entry[p] = { diff, pct };
+    });
+    return entry;
+  });
+}
+const sumRow = (r: any) => (PLATFORMS as any).reduce((acc: number, p: any) => acc + (r[p] || 0), 0);
+
+export default function Page() {
+  const [rows, setRows] = useState<any[]>(sampleData());
+  const [chartType, setChartType] = useState<"line" | "bar">("line");
+  const [start, setStart] = useState(rows[0]?.month || "");
+  const [end, setEnd] = useState(rows[rows.length - 1]?.month || "");
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const months = useMemo(() => rows.map((r) => r.month), [rows]);
+  const filtered = useMemo(() => {
+    if (!start || !end) return rows;
+    const si = rows.findIndex((r) => r.month === start);
+    const ei = rows.findIndex((r) => r.month === end);
+    if (si === -1 || ei === -1) return rows;
+    const [a, b] = si <= ei ? [si, ei] : [ei, si];
+    return rows.slice(a, b + 1);
+  }, [rows, start, end]);
+  const mom = useMemo(() => calcMoM(filtered), [filtered]);
+
+  const totalCurrent = useMemo(() => (filtered.length ? sumRow(filtered[filtered.length - 1]) : 0), [filtered]);
+  const totalPrev = useMemo(() => (filtered.length > 1 ? sumRow(filtered[filtered.length - 2]) : 0), [filtered]);
+  const totalDiff = totalCurrent - totalPrev;
+  const totalPct = totalPrev ? (totalDiff / totalPrev) * 100 : 0;
+
+  const combinedSeries = useMemo(
+    () =>
+      filtered.map((r) => ({
+        name: monthToLabel(r.month),
+        Facebook: r.Facebook,
+        LinkedIn: r.LinkedIn,
+        TikTok: r.TikTok,
+        YouTube: r.YouTube,
+        Total: sumRow(r),
+      })),
+    [filtered]
+  );
+  const momSeries = useMemo(
+    () =>
+      mom.slice(1).map((r: any) => ({
+        name: monthToLabel(r.month),
+        ...Object.fromEntries((PLATFORMS as any).map((p: any) => [`${p} %`, Number(r[p]?.pct?.toFixed(2) || 0)])),
+        "Total %": (() => {
+          const idx = filtered.findIndex((x) => x.month === r.month);
+          if (idx <= 0) return 0;
+          const curr = sumRow(filtered[idx]);
+          const prev = sumRow(filtered[idx - 1]);
+          return prev ? Number((((curr - prev) / prev) * 100).toFixed(2)) : 0;
+        })(),
+      })),
+    [mom, filtered]
+  );
+
+  function addRow() {
+    const last = rows[rows.length - 1];
+    const nextDate = new Date(Number(last.month.split("-")[0]), Number(last.month.split("-")[1]) - 1, 1);
+    nextDate.setMonth(nextDate.getMonth() + 1);
+    const ym = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
+    setRows((r) => [...r, emptyRow(ym)]);
+    setEnd(ym);
+  }
+  function removeRow(i: number) { setRows((r) => r.filter((_: any, idx: number) => idx !== i)); }
+  function updateCell(i: number, platform: any, value: string) {
+    const v = Number(value.replace(/[^0-9.]/g, "")) || 0;
+    setRows((r) => r.map((row: any, idx: number) => (idx === i ? { ...row, [platform]: v } : row)));
+  }
+  function updateMonth(i: number, ym: string) { setRows((r) => r.map((row: any, idx: number) => (idx === i ? { ...row, month: ym } : row))); }
+  function handleImportCSV(file: File) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = parseCSV(String(reader.result));
+        parsed.sort((a: any, b: any) => (a.month < b.month ? -1 : 1));
+        setRows(parsed);
+        setStart(parsed[0]?.month || "");
+        setEnd(parsed[parsed.length - 1]?.month || "");
+      } catch (e: any) { alert(e.message); }
+    };
+    reader.readAsText(file);
+  }
+  function exportCSV() {
+    const blob = new Blob([toCSV(rows)], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "seguidores_mensuales.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-b from-slate-50 to-white p-6">
+      <motion.header initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Dashboard de Crecimiento de Seguidores</h1>
+          <p className="text-slate-500">Reportes y comparativas mes a mes para Facebook, LinkedIn, TikTok y YouTube.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => fileRef.current?.click()}>
+            <Upload className="mr-2 h-4 w-4" /> Importar CSV
+          </Button>
+          <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={(e) => e.target.files?.[0] && handleImportCSV(e.target.files[0])} />
+          <Button onClick={exportCSV}>
+            <Download className="mr-2 h-4 w-4" /> Exportar CSV
+          </Button>
+        </div>
+      </motion.header>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle>Rango de meses</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="flex items-center gap-2">
+              <Label className="min-w-16">Desde</Label>
+              <Select value={start} onValueChange={setStart}>
+                <SelectTrigger className="w-[200px]"><SelectValue placeholder="Inicio" /></SelectTrigger>
+                <SelectContent>
+                  {months.map((m: string) => (
+                    <SelectItem key={`start-${m}`} value={m}>{monthToLabel(m)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Label className="min-w-16">Hasta</Label>
+              <Select value={end} onValueChange={setEnd}>
+                <SelectTrigger className="w-[200px]"><SelectValue placeholder="Fin" /></SelectTrigger>
+                <SelectContent>
+                  {months.map((m: string) => (
+                    <SelectItem key={`end-${m}`} value={m}>{monthToLabel(m)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="ml-auto flex gap-2">
+              <Button variant="outline" onClick={() => setChartType("line")}>
+                <LineChart className="mr-2 h-4 w-4" /> Líneas
+              </Button>
+              <Button variant="outline" onClick={() => setChartType("bar")}>
+                <BarChart3 className="mr-2 h-4 w-4" /> Barras % MoM
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Total actual</CardTitle></CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{totalCurrent.toLocaleString()}</div>
+            <div className={`text-sm ${totalPct >= 0 ? "text-emerald-600" : "text-red-600"}`}>
+              {totalDiff >= 0 ? "+" : ""}{totalDiff.toLocaleString()} ({totalPct.toFixed(2)}%) vs. mes anterior
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Métricas rápidas</CardTitle></CardHeader>
+          <CardContent>
+            <ul className="space-y-1 text-sm text-slate-600">
+              {(PLATFORMS as any).map((p: any) => {
+                const i = filtered.length - 1;
+                const curr = filtered[i]?.[p] || 0;
+                const prev = filtered[i - 1]?.[p] || 0;
+                const diff = curr - prev;
+                const pct = prev ? (diff / prev) * 100 : 0;
+                return (
+                  <li key={`quick-${p}`} className="flex items-center justify-between">
+                    <span className="font-medium">{p}</span>
+                    <span>{curr.toLocaleString()} ({diff >= 0 ? "+" : ""}{diff.toLocaleString()} / {pct.toFixed(2)}%)</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader><CardTitle>Serie temporal</CardTitle></CardHeader>
+          <CardContent className="h-[360px]">
+            {chartType === "line" ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <RLineChart data={combinedSeries} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip formatter={(v: any) => Number(v).toLocaleString()} />
+                  <Legend />
+                  {(PLATFORMS as any).map((p: any) => (<Line key={`line-${p}`} type="monotone" dataKey={p} dot={false} />))}
+                  <Line type="monotone" dataKey="Total" strokeDasharray="4 4" dot={false} />
+                </RLineChart>
+              </ResponsiveContainer>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={momSeries} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip formatter={(v: any) => `${Number(v).toFixed(2)}%`} />
+                  <Legend />
+                  {(PLATFORMS as any).map((p: any) => (<Bar key={`bar-${p}`} dataKey={`${p} %`} />))}
+                  <Bar dataKey="Total %" />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Tabla editable</CardTitle></CardHeader>
+          <CardContent>
+            <div className="max-h-[360px] overflow-auto rounded-xl border">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 bg-slate-50">
+                  <tr>
+                    <th className="p-2 text-left">Mes (YYYY-MM)</th>
+                    {(PLATFORMS as any).map((p: any) => (<th key={`th-${p}`} className="p-2 text-right">{p}</th>))}
+                    <th className="p-2"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r: any, i: number) => (
+                    <tr key={`row-${r.month}-${i}`} className="odd:bg-white even:bg-slate-50">
+                      <td className="p-2"><Input value={r.month} onChange={(e) => updateMonth(i, e.target.value)} placeholder="2025-08" /></td>
+                      {(PLATFORMS as any).map((p: any) => (
+                        <td key={`td-${p}-${i}`} className="p-2 text-right">
+                          <Input inputMode="numeric" value={r[p]} onChange={(e) => updateCell(i, p, e.target.value)} />
+                        </td>
+                      ))}
+                      <td className="p-2 text-right"><Button size="icon" variant="ghost" onClick={() => removeRow(i)}><Trash2 className="h-4 w-4" /></Button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-2"><Button variant="secondary" onClick={addRow}><Plus className="mr-2 h-4 w-4" /> Añadir mes</Button></div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>Top variaciones absolutas (MoM)</CardTitle></CardHeader>
+          <CardContent>
+            <ul className="space-y-2 text-sm">
+              {mom
+                .slice(1)
+                .flatMap((r: any) => (PLATFORMS as any).map((p: any) => ({ month: r.month, platform: p, diff: r[p]?.diff || 0 })))
+                .sort((a: any, b: any) => Math.abs(b.diff) - Math.abs(a.diff))
+                .slice(0, 6)
+                .map((x: any, idx: number) => (
+                  <li key={`mv-${idx}`} className="flex items-center justify-between">
+                    <span className="font-medium">{x.platform} · {monthToLabel(x.month)}</span>
+                    <span className={`${x.diff >= 0 ? "text-emerald-700" : "text-red-700"}`}>{x.diff >= 0 ? "+" : ""}{x.diff.toLocaleString()}</span>
+                  </li>
+                ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Top tasas de crecimiento (MoM %)</CardTitle></CardHeader>
+          <CardContent>
+            <ul className="space-y-2 text-sm">
+              {mom
+                .slice(1)
+                .flatMap((r: any) => (PLATFORMS as any).map((p: any) => ({ month: r.month, platform: p, pct: r[p]?.pct || 0 })))
+                .sort((a: any, b: any) => Math.abs(b.pct) - Math.abs(a.pct))
+                .slice(0, 6)
+                .map((x: any, idx: number) => (
+                  <li key={`mp-${idx}`} className="flex items-center justify-between">
+                    <span className="font-medium">{x.platform} · {monthToLabel(x.month)}</span>
+                    <span className={`${x.pct >= 0 ? "text-emerald-700" : "text-red-700"}`}>{x.pct >= 0 ? "+" : ""}{x.pct.toFixed(2)}%</span>
+                  </li>
+                ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="ayuda" className="mt-6">
+        <TabsList>
+          <TabsTrigger data-value="ayuda">Ayuda</TabsTrigger>
+          <TabsTrigger data-value="formato">Formato CSV</TabsTrigger>
+        </TabsList>
+        <TabsContent data-value="ayuda">
+          <Card><CardContent className="prose max-w-none p-4">
+            <h3 className="text-lg font-semibold">¿Cómo usar este dashboard?</h3>
+            <ol className="list-decimal pl-5">
+              <li>Importa tu histórico mensual en CSV o edita directamente la tabla.</li>
+              <li>Elige el rango de meses para comparar.</li>
+              <li>Alterna entre vista de líneas (valor total) y barras (variación % mes a mes).</li>
+              <li>Exporta el CSV para compartir o respaldar tus datos.</li>
+            </ol>
+            <p className="mt-2 text-sm text-slate-500">Puedes añadir integraciones con APIs oficiales después con tus tokens.</p>
+          </CardContent></Card>
+        </TabsContent>
+        <TabsContent data-value="formato">
+          <Card><CardContent className="p-4">
+            <pre className="rounded-lg bg-slate-900 p-4 text-xs text-slate-100 overflow-auto">{`month,Facebook,LinkedIn,TikTok,YouTube\n2025-01,1200,800,3000,1500\n2025-02,1300,820,3200,1580\n2025-03,1450,860,3500,1650`}</pre>
+          </CardContent></Card>
+        </TabsContent>
+      </Tabs>
+
+      <footer className="mt-8 text-center text-xs text-slate-400">Hecho con ❤️ · Listo para Vercel</footer>
+    </div>
+  );
+}
+```
+
+---
+## src/app/api/current/route.ts (stub listo para reemplazar por APIs reales)
+```ts
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  return NextResponse.json({
+    timestamp: new Date().toISOString(),
+    followers: { Facebook: 1500, LinkedIn: 900, TikTok: 3400, YouTube: 1700 },
+  });
+}
+```
+
+---
+## src/app/api/ingest-monthly/route.ts (guardado simple en JSON)
+```ts
+import { NextResponse } from "next/server";
+import fs from "fs";
+import path from "path";
+
+export async function POST() {
+  const r = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/current`, { cache: "no-store" });
+  const payload = await r.json();
+  const month = new Date().toISOString().slice(0, 7);
+  const row = { month, Facebook: payload.followers.Facebook, LinkedIn: payload.followers.LinkedIn, TikTok: payload.followers.TikTok, YouTube: payload.followers.YouTube };
+
+  const file = path.join(process.cwd(), "data", "seguidores_mensuales.json");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  let arr: any[] = [];
+  if (fs.existsSync(file)) arr = JSON.parse(fs.readFileSync(file, "utf8"));
+  const i = arr.findIndex((x) => x.month === month);
+  if (i >= 0) arr[i] = row; else arr.push(row);
+  fs.writeFileSync(file, JSON.stringify(arr, null, 2), "utf8");
+
+  return NextResponse.json({ ok: true, saved: row });
+}
+```
+
+---
+## README.md
+```md
+# Dashboard de Seguidores — listo para Vercel
+
+## Desarrollo local
+```bash
+npm install
+npm run dev
+```
+Visita http://localhost:3000
+
+## Despliegue en Vercel
+1. Sube este proyecto a un repo en GitHub.
+2. En https://vercel.com → **New Project** → **Import Git Repository** → selecciona tu repo.
+3. Ajusta **Build & Output** (Next.js detectado automáticamente). Pulsa **Deploy**.
+4. Abre tu URL pública y usa el dashboard.
+
+## Importar CSV
+Encabezado obligatorio: `month,Facebook,LinkedIn,TikTok,YouTube`.
+Formato de mes: `YYYY-MM`.
+```
+
+---
+## public/favicon.ico
+(Binary placeholder)
